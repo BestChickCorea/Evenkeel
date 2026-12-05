@@ -16,13 +16,13 @@ env:
 
 jobs:
   windows:
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build
         shell: bash
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DEVK_NO_COPY=ON
+          cmake -S . -B build -A x64 -DEVK_NO_COPY=ON      # (the newest Visual Studio on the runner)
           cmake --build build --config Release --target Evenkeel_Standalone Evenkeel_VST3 evenkeel_mcp --parallel
       - name: Package
         shell: pwsh
@@ -34,15 +34,15 @@ jobs:
           Copy-Item -Recurse build/Evenkeel_artefacts/Release/VST3/Evenkeel.vst3 $d
           Copy-Item build/Evenkeel.mcpb, README.md, LICENSE $d
           Compress-Archive -Path $d -DestinationPath "Evenkeel-$v-Windows.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: windows
           path: Evenkeel-*-Windows.zip
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEVK_NO_COPY=ON
@@ -61,7 +61,7 @@ jobs:
             lipo -archs "$(find "$b/Contents/MacOS" -type f | head -1)"
           done
           ditto -c -k --keepParent "$d" "Evenkeel-$v-macOS.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: macos
           path: Evenkeel-*-macOS.zip
@@ -71,8 +71,8 @@ jobs:
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           path: out
           merge-multiple: true
