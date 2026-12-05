@@ -1,0 +1,2 @@
+// the VST3: its manifest as resource 2, which Windows reads when a host loads the plugin (see evk.manifest)
+2 24 "evk.manifest"
