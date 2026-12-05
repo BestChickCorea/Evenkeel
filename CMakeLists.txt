@@ -9,6 +9,12 @@ if(APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 endif()
 
+if(MSVC)
+  # M_PI and friends (glibc and Apple's headers have them by default) and UTF-8 sources
+  add_compile_definitions(_USE_MATH_DEFINES)
+  add_compile_options(/utf-8)
+endif()
+
 # ---- core engine (plain C++, no dependencies) ----
 add_library(evk_core STATIC core/VoiceFileDisk.cpp core/FmEngine.cpp core/NoteFx.cpp core/SongPlayer.cpp core/PartRack.cpp core/Modulation.cpp core/VoiceParams.cpp core/Pan.cpp core/PresetData.cpp core/Effects.cpp core/WmWaves.cpp core/SysEx.cpp core/Sequence.cpp core/WaveRom.cpp core/WaveShape.cpp core/PerformRig.cpp core/EvenkeelBank.cpp core/FmAlgorithms.cpp core/VoiceJobs.cpp core/MatrixPresets.cpp core/Space.cpp core/Echo.cpp core/FxRack.cpp core/SongGen.cpp core/Clockwork.cpp core/DawExport.cpp core/Dynamics.cpp core/Mastering.cpp core/Models.cpp)
 target_include_directories(evk_core PUBLIC core)
