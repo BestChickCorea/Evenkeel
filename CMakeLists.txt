@@ -11,7 +11,7 @@ endif()
 
 if(MSVC)
   # M_PI and friends (glibc and Apple's headers have them by default) and UTF-8 sources
-  add_compile_definitions(_USE_MATH_DEFINES)
+  add_compile_definitions(_USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
   add_compile_options(/utf-8)
 endif()
 

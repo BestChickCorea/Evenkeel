@@ -321,7 +321,8 @@ EditView::EditView (EvenkeelProcessor& p) : proc (p), allJobs (evk::editJobs()),
         {
             AccessibilityHandler::postAnnouncement ("Element " + String (de + 1) + " is now element " + String (se + 1) + " of " + String (evk::slotName (sv)),
                                                     AccessibilityHandler::AnnouncementPriority::medium);
-            MessageManager::callAsync ([safe = Component::SafePointer<EditView> (this)] { if (safe != nullptr) safe->refresh(); });
+            Component::SafePointer<EditView> safe (this);   // (outside the capture: Visual Studio takes `this` there for the enclosing lambda)
+            MessageManager::callAsync ([safe] { if (safe != nullptr) safe->refresh(); });
         }
         else
         {
@@ -736,7 +737,8 @@ void EditView::refreshModeRows()
                 if (proc.initElement (el))
                 {
                     AccessibilityHandler::postAnnouncement ("Element " + String (el + 1) + " initialized", AccessibilityHandler::AnnouncementPriority::medium);
-                    MessageManager::callAsync ([safe = Component::SafePointer<EditView> (this)] { if (safe != nullptr) safe->refresh(); });
+                    Component::SafePointer<EditView> safe (this);   // (outside the capture: Visual Studio takes `this` there for the enclosing lambda)
+                    MessageManager::callAsync ([safe] { if (safe != nullptr) safe->refresh(); });
                 }
             };
             addChildComponent (b);
