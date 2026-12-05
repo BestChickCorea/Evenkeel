@@ -57,6 +57,33 @@
 
 ---
 
+## Installing
+
+Download the zip for your computer from [Releases](../../releases): `Evenkeel-<version>-Windows.zip` or
+`Evenkeel-<version>-macOS.zip` (one build for Apple Silicon and Intel Macs, macOS 11 or later). The builds aren't
+signed with a paid developer certificate, so the first time, your computer warns you:
+
+### Windows
+1. Unzip it. Run `Evenkeel.exe` for the standalone app. If SmartScreen says *Windows protected your PC*, click
+   **More info**, then **Run anyway**.
+2. For the plugin, copy the `Evenkeel.vst3` folder to `C:\Program Files\Common Files\VST3` and rescan in your DAW.
+
+### macOS
+1. Unzip it (double-click). Move `Evenkeel.app` to Applications.
+2. Plugins: copy `Evenkeel.component` (AU) to `~/Library/Audio/Plug-Ins/Components/` and `Evenkeel.vst3` to
+   `~/Library/Audio/Plug-Ins/VST3/` (in Finder: Go > Go to Folder...).
+3. The first time you open the app, macOS says it can't check it for malicious software. Close the message, then open
+   **System Settings > Privacy & Security**, scroll down to *Evenkeel was blocked* and click **Open Anyway** (on macOS 14
+   and earlier, right-click the app and choose **Open** also works).
+4. If a DAW doesn't list the plugins, remove the download mark from them once in Terminal, then rescan:
+   ```
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Evenkeel.component ~/Library/Audio/Plug-Ins/VST3/Evenkeel.vst3 /Applications/Evenkeel.app
+   ```
+
+### The AI assistant (optional)
+With the Claude desktop app open, double-click `Evenkeel.mcpb` from the zip, then in Evenkeel switch on
+*Display > Allow AI assistants*.
+
 ## Installation & Building
 
 ### macOS

@@ -1,0 +1,96 @@
+# Builds Evenkeel for Windows and macOS. On a version tag (v0.28.2, ...) or when run by hand with a version, the zips
+# are published as a GitHub Release; otherwise they're kept as the run's artifacts.
+name: Build
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version to release, e.g. v0.28.2 (the tag is made if missing). Empty: build only.'
+        required: false
+permissions:
+  contents: write
+env:
+  TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DEVK_NO_COPY=ON
+          cmake --build build --config Release --target Evenkeel_Standalone Evenkeel_VST3 evenkeel_mcp --parallel
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(Evenkeel VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          $d = "Evenkeel $v"
+          New-Item -ItemType Directory $d | Out-Null
+          Copy-Item build/Evenkeel_artefacts/Release/Standalone/Evenkeel.exe $d
+          Copy-Item -Recurse build/Evenkeel_artefacts/Release/VST3/Evenkeel.vst3 $d
+          Copy-Item build/Evenkeel.mcpb, README.md, LICENSE $d
+          Compress-Archive -Path $d -DestinationPath "Evenkeel-$v-Windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Evenkeel-*-Windows.zip
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEVK_NO_COPY=ON
+          cmake --build build --config Release --target Evenkeel_Standalone Evenkeel_VST3 Evenkeel_AU evenkeel_mcp --parallel 4
+      - name: Package
+        run: |
+          set -e
+          v=$(sed -n 's/^project(Evenkeel VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          a=build/Evenkeel_artefacts/Release
+          d="Evenkeel $v"
+          mkdir "$d"
+          cp -R "$a/Standalone/Evenkeel.app" "$a/VST3/Evenkeel.vst3" "$a/AU/Evenkeel.component" "$d/"
+          cp build/Evenkeel.mcpb README.md LICENSE "$d/"
+          for b in "$d/Evenkeel.app" "$d/Evenkeel.vst3" "$d/Evenkeel.component"; do
+            codesign --force --deep --sign - "$b"      # ad hoc: no developer certificate
+            lipo -archs "$(find "$b/Contents/MacOS" -type f | head -1)"
+          done
+          ditto -c -k --keepParent "$d" "Evenkeel-$v-macOS.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: Evenkeel-*-macOS.zip
+
+  release:
+    needs: [windows, macos]
+    if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd out && sha256sum *.zip > SHA256SUMS && cd ..
+          cat > notes.md <<EOF
+          Evenkeel ${TAG#v} for Windows (64-bit) and macOS (Apple Silicon and Intel, macOS 11 or later): the standalone
+          app, the VST3 (and the AU on macOS) and the Claude extension.
+
+          The builds aren't signed with a paid developer certificate, so Windows SmartScreen and macOS Gatekeeper warn the
+          first time: see [Installing](https://github.com/${{ github.repository }}#installing) for the one-time steps.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "Evenkeel ${TAG#v}" --notes-file notes.md
+          fi
