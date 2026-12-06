@@ -84,6 +84,12 @@ signed with a paid developer certificate, so the first time, your computer warns
 With the Claude desktop app open, double-click `Evenkeel.mcpb` from the zip, then in Evenkeel switch on
 *Display > Allow AI assistants*.
 
+## Support
+
+Evenkeel is free and stays free: a spare-time project, made and tested by one person. If it's earned a place in your
+setup, you can buy me a coffee: [buymeacoffee.com/bestchickcorea](https://buymeacoffee.com/bestchickcorea).
+It's never needed: bug reports, voices you made and word of mouth help just as much.
+
 ## Installation & Building
 
 ### macOS
